@@ -1,0 +1,6 @@
+# The one row this bundle inserts. The host half is empty on purpose: annotation
+# happens entirely in the browser, and the row exists so the package appears in
+# the Loader, which is what makes its `dsh.client` declaration discoverable.
+- insert:
+    - id: annotation
+      name: '@argszero/dsh-annotation'
