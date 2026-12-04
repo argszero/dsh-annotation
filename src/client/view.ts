@@ -37,6 +37,10 @@ export interface AnnotationProps {
 
 /** The mutations the components are allowed to perform. */
 export interface SessionFace {
+  /** Start a draft for a mark the reader has just made (a selected line range, a drawn box). */
+  start(anchor: import('./model.ts').AnnotationAnchor): void
+  /** Put the reader back where one queued mark points; false when it cannot be opened. */
+  jump(anchor: import('./model.ts').AnnotationAnchor): boolean
   /** Turn the draft into a queued annotation carrying this sentence. */
   commit(note: string): void
   /** Drop the draft without queueing anything. */
@@ -94,10 +98,13 @@ export function sessionInject(
   sessionId: string,
   deliver: (sessionId: string, text: string) => Promise<boolean>,
   now: () => number = Date.now,
+  jump: (anchor: import('./model.ts').AnnotationAnchor) => boolean = () => false,
 ): { hooks: { annotations: ReturnType<typeof sessionSource> }; face: SessionFace } {
   return {
     hooks: { annotations: sessionSource(store, sessionId) },
     face: {
+      start(anchor) { store.setDraft({ sessionId, anchor, at: now() }) },
+      jump(anchor) { return jump(anchor) },
       commit(note) {
         const draft = store.draftOf(sessionId)
         if (draft === undefined) return

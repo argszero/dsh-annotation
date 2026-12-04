@@ -17,6 +17,8 @@ import { sessionInject, type AnnotationProps } from './view.ts'
 import { AnnotationAction } from './AnnotationAction.tsx'
 import { AnnotationChip } from './AnnotationChip.tsx'
 import { AnnotationPanel } from './AnnotationPanel.tsx'
+import { applyFile } from './file/index.ts'
+import { openAnchor } from './file/open.ts'
 
 /** Services this plugin needs before it can register anything. */
 export const inject = ['slots', 'locale', 'sessions', 'uiConversation']
@@ -48,8 +50,12 @@ export function apply(ctx: ClientContext): void {
     },
   }), 'annotation: selection gesture')
 
+  // 文件侧与聊天侧共用这一份队列：两边记下的批注一起发、一起数。
+  applyFile(ctx, store)
+
   const faceOf = (sessionId: string): { hooks: Record<string, unknown>; face: unknown } =>
-    sessionInject(store, sessionId, deliver.bind(null, ctx))
+    sessionInject(store, sessionId, deliver.bind(null, ctx), Date.now,
+      anchor => openAnchor(ctx, sessionId, anchor))
 
   ctx.slots.inject('conversation.chat.text-interaction', () => ctx.slots.register({
     name: 'conversation.chat.text-interaction',

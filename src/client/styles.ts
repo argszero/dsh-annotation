@@ -164,6 +164,136 @@ export const STYLES = `
   padding: 10px 12px;
   border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 }
+
+/* 文件侧：一张文件视图，从右边栏里长出来。 */
+.dsh-annotation-file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  font: inherit;
+  font-size: 13px;
+}
+.dsh-annotation-file__editor {
+  position: sticky;
+  bottom: 8px;
+  align-self: flex-end;
+  margin: 8px;
+  z-index: 40;
+}
+.dsh-annotation-file__failure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  opacity: 0.85;
+}
+.dsh-annotation-hint {
+  padding: 6px 10px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+.dsh-annotation-text { overflow: auto; min-height: 0; }
+.dsh-annotation-text__rows { display: flex; flex-direction: column; }
+.dsh-annotation-text__row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 0 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.dsh-annotation-text__number {
+  flex: none;
+  width: 3.5em;
+  text-align: end;
+  opacity: 0.45;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.dsh-annotation-text__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.dsh-annotation-text__row[data-annotation-marked] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, currentColor 45%, transparent);
+}
+.dsh-annotation-text__row[data-annotation-target] {
+  outline: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: -1px;
+}
+.dsh-annotation-table { display: flex; flex-direction: column; min-height: 0; }
+.dsh-annotation-table__scroll { overflow: auto; min-height: 0; }
+.dsh-annotation-table table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.dsh-annotation-table th,
+.dsh-annotation-table td {
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding: 2px 8px;
+  max-width: 24em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsh-annotation-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: Canvas;
+  font-weight: 600;
+}
+.dsh-annotation-table__row,
+.dsh-annotation-table__corner {
+  position: sticky;
+  left: 0;
+  background: Canvas;
+  text-align: end;
+  opacity: 0.6;
+}
+.dsh-annotation-table td[data-annotation-marked] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.dsh-annotation-image { overflow: auto; min-height: 0; padding: 8px; }
+.dsh-annotation-image__frame { position: relative; display: inline-block; max-width: 100%; }
+.dsh-annotation-image__frame img { display: block; max-width: 100%; height: auto; }
+.dsh-annotation-image__surface,
+.dsh-annotation-page__surface {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+.dsh-annotation-box {
+  position: absolute;
+  border: 1.5px solid color-mix(in srgb, currentColor 70%, transparent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.dsh-annotation-box--live {
+  border-style: dashed;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.dsh-annotation-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  overflow: auto;
+  min-height: 0;
+  padding: 8px;
+}
+.dsh-annotation-page { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.dsh-annotation-page__sheet {
+  position: relative;
+  max-width: 100%;
+  background: Canvas;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 22%);
+}
+.dsh-annotation-page__canvas { display: block; max-width: 100%; height: auto; }
+.dsh-annotation-page__number { font-size: 11px; opacity: 0.5; }
 `
 
 /**

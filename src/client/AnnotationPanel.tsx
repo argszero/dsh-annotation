@@ -51,7 +51,8 @@ export function AnnotationPanel({ t, useAnnotations, face }: PanelProps) {
 /** One annotation: where it points, what it said, and the sentence about it. */
 function Item({ item, t, face }: { item: Annotation; t: PanelProps['t']; face: PanelProps['face'] }) {
   return <div className="dsh-annotation-item">
-    <div className="dsh-annotation-item__where">{whereOf(item)}</div>
+    <button type="button" className="dsh-annotation-item__where"
+      onClick={() => { face.jump(item.anchor) }}>{whereOf(item)}</button>
     <div className="dsh-annotation-item__quote">{quoteOf(item)}</div>
     {item.stale === true && <div className="dsh-annotation-item__stale">{t('panel.stale')}</div>}
     <textarea value={item.note} placeholder={t('quote.placeholder')}
