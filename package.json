@@ -1,6 +1,6 @@
 {
   "name": "@argszero/dsh-annotation",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Mark text in a reply or box a region in a file, then send one batch of annotations as a single message",
   "license": "MIT",
   "type": "module",

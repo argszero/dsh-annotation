@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CONTEXT, locate, quoteOf } from '../src/client/anchor.ts'
-import { composeMessage } from '../src/client/compose.ts'
+import { MAX_QUOTE_LINE, composeMessage, quoteLines } from '../src/client/compose.ts'
 import { lineRangeOf, lineStartsOf, lineTextsIn } from '../src/client/lines.ts'
 import type { Annotation } from '../src/client/model.ts'
 import { decodeAnnotations, encodeAnnotations } from '../src/client/model.ts'
@@ -148,4 +148,50 @@ test('stored annotations survive a round trip and drop unusable entries', () => 
   assert.deepEqual(decodeAnnotations(raw), [annotation])
   assert.deepEqual(decodeAnnotations('not json'), [])
   assert.deepEqual(decodeAnnotations(JSON.stringify([{ id: 1 }, { anchor: { kind: 'nope' } }, null])), [])
+})
+
+/**
+ * A character made of two code units is one character.
+ *
+ * `slice()` counts UTF-16 code units, so a range worked out from a click can end
+ * between the halves of an astral character — every mathematical italic letter a
+ * PDF hands back is one. Half a pair is a lone surrogate: it survives into the
+ * session log, and from then on the server rejects every request that carries it.
+ * These cases pin the three places a cut can land mid-pair.
+ */
+
+/** `𝒙` — MATHEMATICAL ITALIC SMALL X, the character the report's PDF yields. */
+const ASTRA = '\u{1D499}'
+
+test('a quote whose context begins mid-pair keeps whole characters', () => {
+  // The selection starts right after an astral character, and the context window
+  // reaches back one unit too far — into the middle of that character.
+  const source = `${ASTRA}${'x'.repeat(CONTEXT - 1)}SELECTED`
+  const anchor = quoteOf(source, ASTRA.length + CONTEXT - 1, source.length)
+  assert.equal(anchor.text.isWellFormed(), true, 'the quote itself is whole')
+  assert.equal(anchor.before.isWellFormed(), true, 'the context before is whole')
+  assert.equal(anchor.before.startsWith(ASTRA), true, 'the half pair is grown back into both units')
+})
+
+test('a quote whose context ends mid-pair keeps whole characters', () => {
+  const source = `SELECTED${'x'.repeat(CONTEXT - 1)}${ASTRA}tail`
+  const anchor = quoteOf(source, 0, 'SELECTED'.length)
+  assert.equal(anchor.after.isWellFormed(), true, 'the context after is whole')
+  assert.equal(anchor.after.endsWith(ASTRA), true)
+})
+
+test('a selection that starts or ends mid-pair takes the whole character', () => {
+  const source = `${ASTRA} middle ${ASTRA}`
+  // Both ends land between the halves, which is what a DOM range can hand over.
+  const anchor = quoteOf(source, 1, source.length - 1)
+  assert.equal(anchor.text.isWellFormed(), true)
+  assert.equal(anchor.text, `${ASTRA} middle ${ASTRA}`)
+})
+
+test('a long quote line is clipped between characters, never inside one', () => {
+  // The 400th code unit is the high half of the pair, so a blind cut splits it.
+  const line = `${'x'.repeat(MAX_QUOTE_LINE - 1)}${ASTRA}tail`
+  const [quoted] = quoteLines([line])
+  assert.equal(quoted?.isWellFormed(), true)
+  assert.equal(quoted?.endsWith('x…'), true, 'the split character is dropped whole')
 })

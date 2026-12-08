@@ -12,6 +12,7 @@
  * offset is recorded too, but only as the tie-breaker when the same words
  * appear twice.
  */
+import { alignEnd, alignStart } from './well-formed.ts'
 import { CONTEXT, type QuoteAnchor } from './anchor.ts'
 import { offsetOf, textOf } from './text-map.ts'
 
@@ -43,14 +44,15 @@ export function captureSelection(area: HTMLElement | null): Captured | undefined
   const lead = quote.length - quote.trimStart().length
   const text = quote.trim()
   if (text === '') return undefined
-  const from = start + lead
+  const from = alignStart(whole, start + lead)
+  const to = alignEnd(whole, from + text.length)
   return {
     source,
     anchor: {
       kind: 'quote',
       text,
-      before: whole.slice(Math.max(0, from - CONTEXT), from),
-      after: whole.slice(from + text.length, from + text.length + CONTEXT),
+      before: whole.slice(alignStart(whole, Math.max(0, from - CONTEXT)), from),
+      after: whole.slice(to, alignEnd(whole, to + CONTEXT)),
       offset: from,
     },
   }

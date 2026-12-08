@@ -9,6 +9,7 @@
  * 什么。
  */
 import { quoteBlockOf } from './anchor.ts'
+import { clipText } from './well-formed.ts'
 import type { Annotation, AnnotationAnchor } from './model.ts'
 import { formatRect } from './region.ts'
 
@@ -33,7 +34,7 @@ function truncated(total: number): string {
  */
 export function quoteLines(lines: readonly string[]): readonly string[] {
   const quoted = lines.slice(0, MAX_QUOTE_LINES)
-    .map(line => `> ${line.length > MAX_QUOTE_LINE ? `${line.slice(0, MAX_QUOTE_LINE)}…` : line}`)
+    .map(line => `> ${line.length > MAX_QUOTE_LINE ? `${clipText(line, MAX_QUOTE_LINE)}…` : line}`)
   if (lines.length > MAX_QUOTE_LINES) quoted.push(truncated(lines.length))
   return quoted
 }

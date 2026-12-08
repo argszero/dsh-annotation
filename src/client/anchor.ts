@@ -8,6 +8,8 @@
  * 批注比「原文已变」更糟，因为屏幕上没有任何东西告诉读者这个标记指错了。
  */
 
+import { alignEnd, alignStart } from './well-formed.ts'
+
 /** 前后各留多少字。32 个字足够把位置夹住，又不至于把整段话搬走。 */
 export const CONTEXT = 32
 
@@ -33,13 +35,14 @@ export interface QuoteAnchor {
  * @returns 引文锚点；范围越界时先夹回文本之内。
  */
 export function quoteOf(source: string, start: number, end: number, context = CONTEXT): QuoteAnchor {
-  const from = Math.max(0, Math.min(start, source.length))
-  const to = Math.max(from, Math.min(end, source.length))
+  // 选区是浏览器按码元给的，前后文是按长度算出来的，三处都可能切在字符中间。
+  const from = alignStart(source, Math.max(0, Math.min(start, source.length)))
+  const to = alignEnd(source, Math.max(from, Math.min(end, source.length)))
   return {
     kind: 'quote',
     text: source.slice(from, to),
-    before: source.slice(Math.max(0, from - context), from),
-    after: source.slice(to, to + context),
+    before: source.slice(alignStart(source, Math.max(0, from - context)), from),
+    after: source.slice(to, alignEnd(source, Math.min(source.length, to + context))),
     offset: from,
   }
 }
